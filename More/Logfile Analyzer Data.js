@@ -2588,100 +2588,102 @@ let parseData = [
 			{
 				regex: /Solution/,
 				handler: function (matches, module) {
+					module.createSVG = (grid) => {
+						const cells = []; 
+						const hEdges = [];
+						const vEdges = [];
+						const cell = t => (t === '.' ? null : Number(t));
+						const edge = t => (t === '.' ? null : t);
+
+						grid.forEach((line, i) => {
+							const tokens = line.split(/\s+/);
+							if (i % 2 === 0) {
+								cells.push(tokens.filter((_, j) => j % 2 === 0).map(cell));
+								hEdges.push(tokens.filter((_, j) => j % 2 === 1).map(edge));
+							} else {
+								vEdges.push(tokens.map(edge));
+							}
+						});
+
+						const solutionSize = 300;
+						const rectDimension = solutionSize / module.size;
+						const svg = $(`<svg xmlns='http://www.w3.org/2000/svg' viewbox='-10 -10 ${solutionSize * 1.05} ${solutionSize * 1.05}'>`)
+							.addClass("binary-puzzle-plus");
+						for(let row = 0; row < module.size; row++) {
+							for(let col = 0; col < module.size; col++) {
+								const text = cells[row][col] === null ? "?" : cells[row][col];
+								$SVG("<rect>")
+									.attr("width", rectDimension)
+									.attr("height", rectDimension)
+									.attr("x", col*rectDimension)
+									.attr("y", row*rectDimension)
+									.addClass(text == 1 ? "on" : text == 0 ? "off" : "empty")
+									.appendTo(svg);
+									
+								$SVG(`<text>${text}`)
+									.attr("x", col*rectDimension + rectDimension/2)
+									.attr("y", row*rectDimension + rectDimension/2)
+									.appendTo(svg);
+							}
+						}
+						
+						for(let row = 0; row < module.size; row++) {
+							for(let col = 0; col < module.size; col++) {
+								const radius = 48 / module.size;
+								const rightEdge = hEdges[row][col] == null ? "" : hEdges[row][col];
+								let downEdge = ""
+								if(row < module.size - 1) {
+									downEdge = vEdges[row][col] == null ? "" : vEdges[row][col];
+								}
+
+								if(rightEdge != "") {
+									console.log(rightEdge)
+									let x = (col+1)*rectDimension;
+									let y = row*rectDimension + rectDimension/2;
+									$SVG(`<circle>`)
+										.attr('cx', x)
+										.attr('cy', y)
+										.attr('r', radius)
+										.appendTo(svg);
+
+									$SVG(`<text>${rightEdge}`)
+										.attr("x", x)
+										.attr("y", y)
+										.addClass("edge")
+										.appendTo(svg);
+								}
+
+								if(downEdge != "") {
+									let x = col*rectDimension + rectDimension/2
+									let y = (row+1)*rectDimension;
+									$SVG(`<circle>`)
+										.attr('cx', x)
+										.attr('cy', y)
+										.attr('r', radius)
+										.appendTo(svg);
+
+									$SVG(`<text>${downEdge}`)
+										.attr("x", x)
+										.attr("y", y)
+										.attr("style", `transform-box: fill-box; transform-origin: center; transform: rotate(90deg);`)
+										.addClass("edge")
+										.appendTo(svg);
+								}
+							}
+						}
+
+						return svg;
+					}
 					let grid = readLines(module.size * 2 - 1).map(l => l.trim()).filter(Boolean);
-
-					const cells = []; 
-					const hEdges = [];
-					const vEdges = [];
-					const cell = t => (t === '.' ? null : Number(t));
-					const edge = t => (t === '.' ? null : t);
-
-
-					grid.forEach((line, i) => {
-						const tokens = line.split(/\s+/);
-						if (i % 2 === 0) {
-							cells.push(tokens.filter((_, j) => j % 2 === 0).map(cell));
-							hEdges.push(tokens.filter((_, j) => j % 2 === 1).map(edge));
-						} else {
-							vEdges.push(tokens.map(edge));
-						}
-					});
-
-					console.log(cells);
-					console.log(hEdges);
-					console.log(vEdges);
-
-					const solutionSize = 300;
-					const rectDimension = solutionSize / module.size;
-					const svg = $(`<svg xmlns='http://www.w3.org/2000/svg' viewbox='-10 -10 ${solutionSize * 1.05} ${solutionSize * 1.05}'>`)
-						.addClass("binary-puzzle-plus");
-					for(let row = 0; row < module.size; row++) {
-						for(let col = 0; col < module.size; col++) {
-							const text = cells[row][col] === null ? "?" : cells[row][col];
-							$SVG("<rect>")
-								.attr("width", rectDimension)
-								.attr("height", rectDimension)
-								.attr("x", col*rectDimension)
-								.attr("y", row*rectDimension)
-								.addClass(text == 1 ? "on" : text == 0 ? "off" : "empty")
-								.appendTo(svg);
-								
-							$SVG(`<text>${text}`)
-								.attr("x", col*rectDimension + rectDimension/2)
-								.attr("y", row*rectDimension + rectDimension/2)
-								.appendTo(svg);
-						}
-					}
-
-					for(let row = 0; row < module.size; row++) {
-						for(let col = 0; col < module.size; col++) {
-							const radius = 8;
-							const rightEdge = hEdges[row][col] == null ? "" : hEdges[row][col];
-							let downEdge = ""
-							if(row < module.size - 1) {
-								downEdge = vEdges[row][col] == null ? "" : vEdges[row][col];
-							}
-
-							if(rightEdge != "") {
-								console.log(rightEdge)
-								let x = (col+1)*rectDimension;
-								let y = row*rectDimension + rectDimension/2;
-								$SVG(`<circle>`)
-									.attr('cx', x)
-									.attr('cy', y)
-									.attr('r', radius)
-									.appendTo(svg);
-
-								$SVG(`<text>${rightEdge}`)
-									.attr("x", x)
-									.attr("y", y)
-									.addClass("edge")
-									.appendTo(svg);
-							}
-
-							if(downEdge != "") {
-								let x = col*rectDimension + rectDimension/2
-								let y = (row+1)*rectDimension;
-								$SVG(`<circle>`)
-									.attr('cx', x)
-									.attr('cy', y)
-									.attr('r', radius)
-									.appendTo(svg);
-
-								$SVG(`<text>${downEdge}`)
-									.attr("x", x)
-									.attr("y", y)
-									.attr("style", `transform-box: fill-box; transform-origin: center; transform: rotate(90deg);`)
-									.addClass("edge")
-									.appendTo(svg);
-							}
-						}
-					}
-
-					
-					
-
-					module.push({obj: svg, label: matches.input});
+					module.push({label: matches.input, obj: module.createSVG(grid), });
+					return true;
+				}
+			},
+			{
+				regex: /Given/,
+				handler: function (matches, module) {
+					let grid = readLines(module.size * 2 - 1).map(l => l.trim()).filter(Boolean);
+					module.push({obj: module.createSVG(grid), label: matches.input});
 					return true;
 				}
 			}

@@ -460,10 +460,15 @@
 				background: #5C5;
 			}
 /* Binary Puzzle Plus */
+
+	svg.binary-puzzle-plus {
+		width: 50%
+	}
 	svg.binary-puzzle-plus rect {
 		stroke: black;
 		stroke-width: 1;
 	}
+	svg.binary-puzzle-plus rect.empty { fill: none }
 	svg.binary-puzzle-plus rect.on { fill: #FFB31EFF }
 	svg.binary-puzzle-plus rect.off { fill: #3C86EDFF }
 
