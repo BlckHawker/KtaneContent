@@ -9,7 +9,36 @@
     <link rel="stylesheet" type="text/css" href="css/main.css">
     <script src="js/ktane-utils.js"></script>
     <script src="js/jquery.3.7.0.min.js"></script>
+    <script src="js/ruleseed.js"></script>
     <script>
+
+    let defaultRules;
+
+    function getDefaultRules()
+    {
+        if(defaultRules !== null) {
+            return;
+        }
+
+        let colorArr = ['green', 'blue', 'red', 'white', 'yellow', 'orange']
+        let faceArr = ['up', 'left', 'front', 'right', 'down']
+        for(let ix = 0; ix < 30; i++) {
+            defaultRules[`rule-${colorArr[Math.floor(ix/5)]}-${faceArr[ix%5]}`]
+        }
+
+        //rules first, then grid
+        defaultRules[`rule`];
+
+        for(let row = 0)
+    }
+    function setDefaultRules()
+    {
+
+    }
+    function setRules(rnd)
+    {
+
+    }
     $(function() {
         const colourNames = { R: "red", O: "orange", Y: "yellow", G: "green", B: "blue", W: "white" };
         $(".colour-table td").each(function() {
@@ -72,7 +101,7 @@
                 <p>Sup you losers? It’s ya boi back with another challenge: setting the world record for solving the smallest Rubik’s Cube known to mankind! But you’re going to help me do it.</p>
 
                 <p>
-                    Find the starting location on the grid using the net digram with the up* face color being the starting cell (wrapping is allowed).
+                    Find the starting location on the grid using the net diagram with the up* face color being the starting cell (wrapping is allowed).
                 </p>
 
                 <svg xmlns="http://www.w3.org/2000/svg" class="centered-img" id="net" viewBox="0 0 47 62.31" text-anchor="middle" font-size="15">
@@ -129,11 +158,11 @@
                     </tr>
                     <tr>
                         <td>Green</td>
-                        <td>+ AA Batteries</td>
-                        <td>+ Stereo RCA Ports</td>
-                        <td>+ Lit Indicators</td>
-                        <td>+ Digits in Serial Number</td>
-                        <td>- Port Plates</td>
+                        <td><span class="rule" id="rule-green-up">+ AA Batteries</span></td>
+                        <td><span class="rule" id="rule-green-left">+ Stereo RCA Ports</span></td>
+                        <td><span class="rule" id="rule-green-front">+ Lit Indicators</span></td>
+                        <td><span class="rule" id="rule-green-right">+ Digits in Serial Number</span></td>
+                        <td><span class="rule" id="rule-green-down">- Port Plates</span></td>
                     </tr>
                     <tr>
                         <td>Blue</td>
