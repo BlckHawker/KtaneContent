@@ -6020,6 +6020,146 @@ let parseData = [
 		]
 	},
 	{
+		moduleID: "deathNoteModule",
+		loggingTag: "Death Note",
+		matches: [
+			{
+				regex: /It is currently Day (\d+) of your reign as Kira\./,
+				handler: function (matches, module) {
+					if(!module.splitItems) {
+						module.splitItems = (string, separator) => {
+							let arr = string.split(", ");
+							const lastIndex = arr.length-1;
+							if(arr.length != 1) {
+								arr[lastIndex] = arr[lastIndex].substring(separator.length)
+							}
+							return arr;
+						}
+					}
+					
+					module.push(matches.input);
+					module.table = $("<table>")
+						.addClass("death-note")
+					const tr = $("<tr>")
+						.addClass("top-row")
+						.appendTo(module.table)
+					const headers = [
+						"Broadcasted<br>Criminals",
+						"Crime Type",
+						"Must Delete<br>(reason)",
+						"Time<br>Restrictions",
+						"Cause of Death Restrictions"
+					]
+					headers.forEach(header => {
+						$("<th>")
+							.append($("<span>").html(header))
+							.appendTo(tr)
+					})
+
+					module.getCriminalRow = ({name, crimeType, mustDeleteReason, timeRestrictions, causeOfDeathRestrictions}) =>
+					{
+						const mustDelete = mustDeleteReason == null ? "✘" : `🗸<br>(${mustDeleteReason})`
+						const death = `${causeOfDeathRestrictions == null ? "—" : causeOfDeathRestrictions.map(x => `<div>${x}</div>`).join("")}`
+						const tds = [crimeType, mustDelete, timeRestrictions, death].map(x => `<td>${x ?? "—"}</td>`)
+						return $(`<tr class="criminal"><th>${name}</th>${tds.join('')}</tr>`)
+					}
+					module.push(readTaggedLine())
+					return true;
+				}
+			},
+			{
+				regex: /On the news these criminals have been broadcasted: (.+)/,
+				handler: function (matches, module) {
+					if(matches[1] == "none") {
+						module.push(module.input);
+						return true;
+					}
+					const names = module.splitItems(matches[1], " and")
+					module.criminals = names
+										.map(name => ({name}));
+					module.lastCriminal = names[names.length - 1];
+					return true;
+				}
+			},
+			{
+				regex: /Each criminal committed this type of crime according to the news: (.+)/,
+				handler: function (matches, module) {
+					if(matches[1] == "none") {
+						module.push(module.input);
+						return true;
+					}
+					module.splitItems(matches[1], " and")
+						.forEach((type, ix) => {
+							module.criminals[ix].crimeType = type;
+						});
+					return true;
+				}
+			},
+			{
+				regex: /The following of the broadcasted criminals must be deleted (?:no matter what|due to having an M or F in their name and it being day 1 or 6|due to committing a major crime and their first name consisting of < 5 letters): (.+)/,
+				handler: function (matches, module) {
+					const reasonDict = {
+						'no matter what': 'always deleted no matter what',
+						'due to having an M or F in their name and it being day 1 or 6': 'having an M or F in their name and it being day 1 or 6',
+						'due to committing a major crime and their first name consisting of < 5 letters': 'committing a major crime and their first name consisting of < 5 letters'
+					};
+					const reasonKey = Object.keys(reasonDict).find(key => matches[0].includes(key));
+					const reason = reasonDict[reasonKey];
+					const names = module.splitItems(matches[1], " and")
+					for(let name of names) {
+						const ix = module.criminals.findIndex(c => c.name == name);
+						module.criminals[ix].mustDeleteReason = reason;
+					}
+					return true;
+				}
+			},
+			{
+				regex: /Criminal (.+) (?:must be deleted only if the time of death has its minutes between 0 and 45|may be deleted at any time)\./,
+				handler: function (matches, module) {
+					const timeDict = {
+						'must be deleted only if the time of death has its minutes between 0 and 45': 'minutes between 0 and 45',
+					};
+					const timeKey = Object.keys(timeDict).find(key => matches[0].includes(key));
+					const time = timeDict[timeKey];
+					if(time) {
+						const ix = module.criminals.findIndex(c => c.name == matches[1]);
+						module.criminals[ix].timeRestrictions = time;
+					}
+					return true;
+				}
+			},
+			{
+				regex: /Criminal (.+) (?:must be deleted through the cause of .+\.|may be deleted through any cause\.)/,
+				handler: function (matches, module) {
+					const deathDict = {
+						'Crushed by Boulder or Hit by Car': ['Crushed by Boulder','Hit by Car'],
+						'Drowned in Acid, Trip on Banana Peel, or Heart Attack': ['Drowned in Acid', 'Trip on Banana Peel', 'Heart Attack'],
+						'Electric Chair, Deadly Disease, or Bomb Explosion': ['Electric Chair', 'Deadly Disease', 'Bomb Explosion'],
+						'Choked by Old Man or Shot Through the Heart': ['Choked by Old Man', 'Shot Through the Heart'],
+					};
+					const deathKey = Object.keys(deathDict).find(key => matches[0].includes(key));
+					const death = deathDict[deathKey];
+					if(death) {
+						const ix = module.criminals.findIndex(c => c.name == matches[1]);
+						module.criminals[ix].causeOfDeathRestrictions = death;
+					}
+
+					if(module.lastCriminal == matches[1]) {
+						module.criminals.forEach(obj => {
+							module.getCriminalRow(obj)
+								.appendTo(module.table);
+						});
+						module.push({ 
+							obj: module.table,
+							nobullet: false
+						});
+					}
+					return true;
+				}
+			}
+		]
+	},
+	{
 		moduleID: "rgbArithmeticDecomposed",
 		loggingTag: "Decomposed RGB Arithmetic",
 		matches: [

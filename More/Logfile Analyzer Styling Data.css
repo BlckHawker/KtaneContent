@@ -1357,6 +1357,30 @@ path.city-planning {
 		div.cyan-arrows svg.display {
 			margin-block: 2rem;
 		}
+/* Death Note */
+	table.death-note {
+		border: 2px solid;
+		border-collapse: collapse;
+	}
+		table.death-note tr.top-row th:not(:first-child) {
+			/* width: 3em; */
+			height: 7em;
+		}
+		table.death-note :is(td, th) {
+			position: relative;
+			border: 1px solid #ccc;
+			padding: .3em .5em;
+		}
+		table.death-note td {
+			text-align: right;
+		}
+		table.death-note .criminal td {
+			text-align: center;
+			vertical-align: middle;
+		}
+		table.death-note div.extra {
+			font-size: 8pt;
+		}
 /* Decolored Squares */
 	table.decolored-squares {
 		display: block;
